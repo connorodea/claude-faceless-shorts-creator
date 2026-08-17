@@ -1,0 +1,87 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: autonomous-animation-engineering-explainers
+  labels:
+    app.kubernetes.io/name: autonomous-animation-studio
+    app.kubernetes.io/component: scheduler
+spec:
+  # Enable only after the channel brief, budget, image, Secret, and PVC are configured.
+  suspend: true
+  schedule: "0 18 * * 1,3,5"
+  timeZone: "America/Denver"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 1800
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 14400
+      ttlSecondsAfterFinished: 604800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: autonomous-animation-studio
+            app.kubernetes.io/component: worker
+        spec:
+          restartPolicy: Never
+          terminationGracePeriodSeconds: 30
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: studio
+              # Build an image containing Python, Node/Remotion, ffmpeg, DeepSeek Harness,
+              # Pencil2D + Qt offscreen support, and the repo's Python media dependencies.
+              image: ghcr.io/connorodea/autonomous-animation-studio:latest
+              imagePullPolicy: IfNotPresent
+              workingDir: /workspace
+              command:
+                - python
+                - orchestrator/studio.py
+                - run-channel
+                - orchestrator/channels/example.json
+              env:
+                - name: DSH_BIN
+                  value: dsh
+                - name: PENCIL2D_BIN
+                  value: pencil2d
+                - name: PYTHONUNBUFFERED
+                  value: "1"
+              # studio.py loads /workspace/.env into the Harness process. Harness then
+              # scrubs credential-shaped ambient variables from child tools; the existing
+              # media tools read the same mounted .env file directly.
+              resources:
+                requests:
+                  cpu: "2"
+                  memory: 4Gi
+                  ephemeral-storage: 8Gi
+                limits:
+                  cpu: "8"
+                  memory: 16Gi
+                  ephemeral-storage: 32Gi
+              volumeMounts:
+                # The PVC must contain a checked-out copy of this repository. Use a dedicated
+                # workspace/worktree per channel when several channels can run concurrently.
+                - name: workspace
+                  mountPath: /workspace
+                - name: studio-env
+                  mountPath: /workspace/.env
+                  subPath: .env
+                  readOnly: true
+          volumes:
+            - name: workspace
+              persistentVolumeClaim:
+                claimName: autonomous-animation-workspace
+            - name: studio-env
+              secret:
+                secretName: autonomous-animation-env
+                defaultMode: 0440
+                items:
+                  - key: env
+                    path: .env

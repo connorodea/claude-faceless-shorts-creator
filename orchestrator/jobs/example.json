@@ -1,0 +1,32 @@
+{
+  "$schema": "../media-job.schema.json",
+  "version": 1,
+  "id": "example-binary-search-short",
+  "prompt": "Create a 40-second vertical animation that makes binary search visually intuitive. Start with a thumbnail-grade payoff, show the search interval halving, use exact word-synced captions, and end in a seamless loop.",
+  "engine": "auto",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "durationSeconds": 40
+  },
+  "channel": {
+    "name": "Engineering Explainers",
+    "platforms": [
+      "youtube-shorts",
+      "tiktok",
+      "instagram-reels"
+    ]
+  },
+  "autonomy": {
+    "research": true,
+    "generateAssets": true,
+    "render": true,
+    "publishMode": "disabled",
+    "maxCostUsd": 3,
+    "maxRuntimeMinutes": 120,
+    "approvalGates": [
+      "publish"
+    ]
+  }
+}

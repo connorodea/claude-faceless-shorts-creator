@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://juricratic.local/schemas/autonomous-animation-result-v1.json",
+  "title": "Autonomous Animation Result",
+  "description": "Proof-of-completion produced by a DeepSeek Harness animation job.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "jobId",
+    "engine",
+    "status",
+    "costUsd",
+    "artifacts",
+    "qa",
+    "publish"
+  ],
+  "properties": {
+    "$schema": {"type": "string"},
+    "version": {"const": 1},
+    "jobId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "engine": {
+      "type": "string",
+      "enum": ["remotion", "generative", "collage", "pencil2d", "hybrid"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "awaiting-approval"]
+    },
+    "costUsd": {"type": "number", "minimum": 0},
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["kind", "path"],
+        "properties": {
+          "kind": {"type": "string", "minLength": 1},
+          "path": {"type": "string", "minLength": 1}
+        }
+      },
+      "contains": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {"kind": {"const": "video"}}
+      }
+    },
+    "qa": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["passed", "inspectedFrames", "notes"],
+      "properties": {
+        "passed": {"const": true},
+        "inspectedFrames": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "notes": {"type": "string", "minLength": 1}
+      }
+    },
+    "publish": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["mode", "packagePath"],
+      "properties": {
+        "mode": {"type": "string", "enum": ["disabled", "approval"]},
+        "packagePath": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

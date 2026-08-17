@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://juricratic.local/schemas/autonomous-animation-media-job-v1.json",
+  "title": "Autonomous Animation Media Job",
+  "description": "A versioned, scheduler-safe contract for DeepSeek Harness animation runs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "id", "prompt"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "version": {"const": 1},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100000
+    },
+    "engine": {
+      "type": "string",
+      "enum": ["auto", "remotion", "generative", "collage", "pencil2d", "hybrid"],
+      "default": "auto"
+    },
+    "routedEngine": {
+      "type": "string",
+      "enum": ["remotion", "generative", "collage", "pencil2d", "hybrid"],
+      "readOnly": true
+    },
+    "format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {"type": "integer", "minimum": 16, "maximum": 8192, "default": 1080},
+        "height": {"type": "integer", "minimum": 16, "maximum": 8192, "default": 1920},
+        "fps": {"type": "integer", "minimum": 1, "maximum": 120, "default": 30},
+        "durationSeconds": {"type": "number", "minimum": 0.1, "maximum": 1800, "default": 40}
+      }
+    },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "default": "manual"},
+        "platforms": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true,
+          "default": ["youtube-shorts"]
+        }
+      }
+    },
+    "autonomy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "research": {"type": "boolean", "default": true},
+        "generateAssets": {"type": "boolean", "default": true},
+        "render": {"type": "boolean", "default": true},
+        "publishMode": {
+          "type": "string",
+          "enum": ["disabled", "approval"],
+          "default": "disabled"
+        },
+        "maxCostUsd": {"type": "number", "minimum": 0, "maximum": 10000, "default": 5},
+        "maxRuntimeMinutes": {"type": "integer", "minimum": 1, "maximum": 1440, "default": 120},
+        "approvalGates": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true,
+          "default": ["publish"]
+        }
+      }
+    },
+    "pencil2d": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project"],
+      "properties": {
+        "project": {"type": "string", "minLength": 1},
+        "outputs": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true,
+          "default": []
+        },
+        "camera": {"type": "string", "minLength": 1},
+        "startFrame": {"type": "integer", "minimum": 1, "default": 1},
+        "endFrame": {
+          "oneOf": [
+            {"type": "integer", "minimum": 1},
+            {"type": "string", "enum": ["last", "last-sound"]}
+          ],
+          "default": "last"
+        },
+        "transparent": {"type": "boolean", "default": false},
+        "headlessMode": {
+          "type": "string",
+          "enum": ["offscreen", "xvfb", "native"],
+          "default": "offscreen"
+        }
+      }
+    },
+    "schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "channelId": {"type": "string", "minLength": 1},
+        "slot": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"engine": {"const": "pencil2d"}},
+        "required": ["engine"]
+      },
+      "then": {"required": ["pencil2d"]}
+    },
+    {
+      "if": {
+        "properties": {
+          "autonomy": {
+            "properties": {"publishMode": {"const": "approval"}},
+            "required": ["publishMode"]
+          }
+        },
+        "required": ["autonomy"]
+      },
+      "then": {
+        "properties": {
+          "autonomy": {
+            "required": ["approvalGates"],
+            "properties": {
+              "approvalGates": {"contains": {"const": "publish"}}
+            }
+          }
+        }
+      }
+    }
+  ]
+}
