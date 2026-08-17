@@ -1,5 +1,7 @@
 # secrets
 .env
+.env.*
+!.env.example
 
 # dependencies / build output
 node_modules/
@@ -22,6 +24,11 @@ vox-shorts/*/output/
 # live in media/projects/<name>/ where the composition reads them via staticFile()
 ai-shorts/*/shots/*.mp4
 ai-shorts/*/bakeoff/*.mp4
+
+# autonomous studio runtime state and generated jobs
+orchestrator/jobs/generated/
+orchestrator/runs/
+orchestrator/state/
 
 # local editor config
 .vscode/

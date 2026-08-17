@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "engineering-explainers",
+  "enabled": false,
+  "slotFormat": "%Y-%m-%d",
+  "engine": "auto",
+  "prompt": "For {date}, create the next high-retention engineering explainer for channel {channel_id}. Choose a strong topic from IDEAS.md that has not already been produced, verify the facts, and complete the full script, animation, voice, captions, sound design, phone-scale QA, render, and publish package. Prefer the Remotion track unless the subject materially benefits from the collage or generative track. The scheduler slot is {slot}.",
+  "channel": {
+    "name": "Engineering Explainers",
+    "platforms": [
+      "youtube-shorts",
+      "tiktok",
+      "instagram-reels"
+    ]
+  },
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "durationSeconds": 40
+  },
+  "autonomy": {
+    "research": true,
+    "generateAssets": true,
+    "render": true,
+    "publishMode": "approval",
+    "maxCostUsd": 3,
+    "maxRuntimeMinutes": 120,
+    "approvalGates": [
+      "publish"
+    ]
+  }
+}
